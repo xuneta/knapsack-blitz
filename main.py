@@ -116,6 +116,8 @@ def solve_case(items, W):
             filtered.append((wt, val))
     if not filtered or W == 0:
         return base
+    if sum(w for w, _ in filtered) <= W:
+        return base + sum(v for _, v in filtered)
     n = len(filtered)
     total_v = sum(v for _, v in filtered)
     # choose cheapest exact method
@@ -131,7 +133,21 @@ def solve_case(items, W):
 
 
 def main():
-    data = list(map(int, sys.stdin.buffer.read().split()))
+    import os
+    in_path = None
+    out_path = None
+    try:
+        names = [n for n in os.listdir('/input') if n.endswith('.in')]
+    except OSError:
+        names = []
+    if names:
+        in_path = '/input/' + names[0]
+        out_path = '/output/' + names[0][:-3] + '.out'
+        with open(in_path, 'rb') as f:
+            raw = f.read()
+    else:
+        raw = sys.stdin.buffer.read()
+    data = list(map(int, raw.split()))
     if not data:
         return
     it = iter(data)
@@ -150,7 +166,13 @@ def main():
                 break
             items.append((wt, val))
         out.append(str(solve_case(items, W)))
-    sys.stdout.write("\n".join(out) + "\n")
+    text = "\n".join(out) + "\n"
+    if out_path:
+        os.makedirs('/output', exist_ok=True)
+        with open(out_path, 'w') as f:
+            f.write(text)
+    else:
+        sys.stdout.write(text)
 
 
 if __name__ == "__main__":
